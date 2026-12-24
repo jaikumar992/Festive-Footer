@@ -1,0 +1,76 @@
+{%- comment -%}
+  Festive Footer — Complete Full-Bleed Storefront Footer (App Section Block)
+  Appears in Theme Editor -> Footer -> Add section -> Apps -> Festive Footer.
+  Renders the complete festive footer matching the Festive Footer app preview
+  and cleanly hides the default unstyled footer sections while active.
+{%- endcomment -%}
+
+{%- assign ff_theme = app.metafields.festive_footer.active_theme.value -%}
+
+{{ 'festive-footer-storefront.css' | asset_url | stylesheet_tag }}
+
+{%- if ff_theme != blank and ff_theme.enabled != false -%}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script type="application/json" id="ff-store-context-section">
+    {
+      "shopName": {{ shop.name | json }},
+      "shopUrl": {{ shop.url | json }},
+      "shopEmail": {{ shop.email | json }},
+      "contactUrl": {{ routes.root_url | append: 'pages/contact' | json }},
+      "catalogUrl": {{ routes.all_products_collection_url | json }},
+      "rootUrl": {{ routes.root_url | json }},
+      "privacyUrl": {{ shop.privacy_policy.url | default: '#' | json }},
+      "termsUrl": {{ shop.terms_of_service.url | default: '#' | json }},
+      "refundUrl": {{ shop.refund_policy.url | default: '#' | json }},
+      "shippingUrl": {{ shop.shipping_policy.url | default: '#' | json }},
+      "social": {
+        "instagram": {{ settings.social_instagram_link | default: '' | json }},
+        "facebook": {{ settings.social_facebook_link | default: '' | json }},
+        "twitter": {{ settings.social_twitter_link | default: '' | json }},
+        "youtube": {{ settings.social_youtube_link | default: '' | json }},
+        "pinterest": {{ settings.social_pinterest_link | default: '' | json }}
+      },
+      "logoUrl": {% if settings.logo != blank %}{{ settings.logo | image_url: width: 96 | json }}{% else %}""{% endif %},
+      "menuLinks": [
+        {%- assign footer_menu = linklists.footer -%}
+        {%- if footer_menu != blank and footer_menu.links.size > 0 -%}
+          {%- for link in footer_menu.links limit: 5 -%}
+            { "label": {{ link.title | json }}, "href": {{ link.url | json }} }{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        {%- endif -%}
+      ]
+    }
+  </script>
+  <div
+    class="ff-sf-section-host"
+    data-ff-section-root
+    data-ff-design-mode="{{ request.design_mode }}"
+  >
+    <script type="application/json" data-ff-section-data>
+      {{ ff_theme | json }}
+    </script>
+  </div>
+  <script src="{{ 'festive-footer-storefront.js' | asset_url }}" defer></script>
+{%- elsif request.design_mode -%}
+  <div class="ff-sf-editor-placeholder">
+    <strong>Festive Footer:</strong> No active festive theme is published yet. Open the <em>Festive Footer</em> app, choose a theme, and click <strong>Apply Theme</strong> to display it across your entire footer.
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Festive Footer",
+  "target": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Displays your full published festive footer matching the Festive Footer app design and hides the default plain footer automatically while active."
+    }
+  ]
+}
+{% endschema %}
