@@ -667,6 +667,44 @@
   50% { opacity: 1; transform: scale(1.18); }
 }
 
+@keyframes ff-sf-scene-fly-across {
+  0% { transform: translate(-180px, 46px); opacity: 0; }
+  8% { opacity: 0.96; }
+  92% { opacity: 0.96; }
+  100% { transform: translate(1280px, 34px); opacity: 0; }
+}
+
+@keyframes ff-sf-scene-hop {
+  0%, 100% { transform: translateY(0) scaleY(1) scaleX(1); }
+  18% { transform: translateY(2px) scaleY(0.92) scaleX(1.06); }
+  45% { transform: translateY(-20px) scaleY(1.05) scaleX(0.96); }
+  72% { transform: translateY(0) scaleY(0.95) scaleX(1.04); }
+}
+
+@keyframes ff-sf-scene-snow {
+  0% { transform: translate3d(0, -10px, 0); opacity: 0; }
+  12% { opacity: 0.92; }
+  50% { transform: translate3d(18px, 125px, 0); opacity: 0.85; }
+  88% { opacity: 0.7; }
+  100% { transform: translate3d(-10px, 255px, 0); opacity: 0; }
+}
+
+@keyframes ff-sf-scene-firework {
+  0%, 100% { transform: scale(0.2); opacity: 0; }
+  25% { transform: scale(1); opacity: 0.95; }
+  62% { transform: scale(1.26); opacity: 0.25; }
+}
+
+@keyframes ff-sf-scene-glow {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 1; }
+}
+
+@keyframes ff-sf-scene-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 .ff-sf-scene-layer .ff-scene-bob {
   transform-box: fill-box;
   transform-origin: center bottom;
@@ -691,12 +729,48 @@
   animation: ff-sf-scene-twinkle 3.2s ease-in-out infinite;
 }
 
+.ff-sf-scene-layer .ff-scene-fly-across {
+  animation: ff-sf-scene-fly-across 16s linear infinite;
+}
+
+.ff-sf-scene-layer .ff-scene-hop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ff-sf-scene-hop 2.4s ease-in-out infinite;
+}
+
+.ff-sf-scene-layer .ff-scene-snow {
+  animation: ff-sf-scene-snow 8s linear infinite;
+}
+
+.ff-sf-scene-layer .ff-scene-firework {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ff-sf-scene-firework 3.6s ease-out infinite;
+}
+
+.ff-sf-scene-layer .ff-scene-glow {
+  animation: ff-sf-scene-glow 2.4s ease-in-out infinite;
+}
+
+.ff-sf-scene-layer .ff-scene-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ff-sf-scene-spin 18s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ff-sf-particle,
   .ff-sf-scene-layer .ff-scene-bob,
   .ff-sf-scene-layer .ff-scene-sway,
   .ff-sf-scene-layer .ff-scene-float,
-  .ff-sf-scene-layer .ff-scene-twinkle {
+  .ff-sf-scene-layer .ff-scene-twinkle,
+  .ff-sf-scene-layer .ff-scene-fly-across,
+  .ff-sf-scene-layer .ff-scene-hop,
+  .ff-sf-scene-layer .ff-scene-snow,
+  .ff-sf-scene-layer .ff-scene-firework,
+  .ff-sf-scene-layer .ff-scene-glow,
+  .ff-sf-scene-layer .ff-scene-spin {
     animation: none !important;
     opacity: 0.55 !important;
   }

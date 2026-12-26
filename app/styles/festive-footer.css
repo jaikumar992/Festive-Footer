@@ -173,6 +173,44 @@
   50% { opacity: 1; transform: scale(1.18); }
 }
 
+@keyframes ff-scene-fly-across {
+  0% { transform: translate(-180px, 46px); opacity: 0; }
+  8% { opacity: 0.96; }
+  92% { opacity: 0.96; }
+  100% { transform: translate(1280px, 34px); opacity: 0; }
+}
+
+@keyframes ff-scene-hop {
+  0%, 100% { transform: translateY(0) scaleY(1) scaleX(1); }
+  18% { transform: translateY(2px) scaleY(0.92) scaleX(1.06); }
+  45% { transform: translateY(-20px) scaleY(1.05) scaleX(0.96); }
+  72% { transform: translateY(0) scaleY(0.95) scaleX(1.04); }
+}
+
+@keyframes ff-scene-snow {
+  0% { transform: translate3d(0, -10px, 0); opacity: 0; }
+  12% { opacity: 0.92; }
+  50% { transform: translate3d(18px, 125px, 0); opacity: 0.85; }
+  88% { opacity: 0.7; }
+  100% { transform: translate3d(-10px, 255px, 0); opacity: 0; }
+}
+
+@keyframes ff-scene-firework {
+  0%, 100% { transform: scale(0.2); opacity: 0; }
+  25% { transform: scale(1); opacity: 0.95; }
+  62% { transform: scale(1.26); opacity: 0.25; }
+}
+
+@keyframes ff-scene-glow {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 1; }
+}
+
+@keyframes ff-scene-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 .ff-scene-bob {
   transform-box: fill-box;
   transform-origin: center bottom;
@@ -197,11 +235,47 @@
   animation: ff-scene-twinkle 3.2s ease-in-out infinite;
 }
 
+.ff-scene-fly-across {
+  animation: ff-scene-fly-across 16s linear infinite;
+}
+
+.ff-scene-hop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ff-scene-hop 2.4s ease-in-out infinite;
+}
+
+.ff-scene-snow {
+  animation: ff-scene-snow 8s linear infinite;
+}
+
+.ff-scene-firework {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ff-scene-firework 3.6s ease-out infinite;
+}
+
+.ff-scene-glow {
+  animation: ff-scene-glow 2.4s ease-in-out infinite;
+}
+
+.ff-scene-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ff-scene-spin 18s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ff-scene-bob,
   .ff-scene-sway,
   .ff-scene-float,
-  .ff-scene-twinkle {
+  .ff-scene-twinkle,
+  .ff-scene-fly-across,
+  .ff-scene-hop,
+  .ff-scene-snow,
+  .ff-scene-firework,
+  .ff-scene-glow,
+  .ff-scene-spin {
     animation: none !important;
   }
 }
