@@ -6,6 +6,7 @@ import {
   FestivalBackgroundPattern,
   FestivalBorder,
   FestivalDecoration,
+  FestivalSceneLayer,
   FestivalAnimationLayer,
 } from "./FestivalDecoration";
 import { PaymentIcons } from "./PaymentIcons";
@@ -742,6 +743,16 @@ export function FooterRenderer({
           variant={decoration.patternVariant}
           accent={decoration.color || colors.accent}
           secondary={decoration.secondaryColor || colors.link}
+        />
+      )}
+
+      {/* Blinkit-inspired illustrated festive scene & cartoon mascots */}
+      {showDecorations && (
+        <FestivalSceneLayer
+          themeId={theme.id}
+          accentColor={decoration.color || colors.accent}
+          secondaryColor={decoration.secondaryColor || colors.linkHover}
+          compact={compact}
         />
       )}
 

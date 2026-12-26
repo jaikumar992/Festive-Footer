@@ -1,4 +1,5 @@
 import React from 'react';
+import { buildFestiveSceneSvg } from './festiveScenes';
 
 /**
  * Reusable SVG icon motifs for all 20+ festivals.
@@ -767,6 +768,19 @@ const PARTICLE_SEEDS = [
   { left: 45, delay: 5.1, drift: -20, size: 12 },
   { left: 73, delay: 2.8, drift: 22, size: 11 },
 ];
+
+export function FestivalSceneLayer({ themeId, accentColor = '#FDE68A', secondaryColor = '#FB923C', compact = false }) {
+  const svg = buildFestiveSceneSvg(themeId, accentColor, secondaryColor);
+  if (!svg) return null;
+
+  return (
+    <div
+      className={`ff-scene-layer ${compact ? 'ff-scene-layer--compact' : ''}`}
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
+}
 
 export function FestivalAnimationLayer({ animation, accentColor = '#FDE68A', secondaryColor = '#FB923C', compact = false }) {
   if (!animation?.enabled || !animation?.type || animation.type === 'none' || compact) return null;

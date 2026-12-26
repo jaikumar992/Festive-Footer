@@ -628,8 +628,75 @@
 .ff-sf-anim-leaves { animation: ff-sf-leaf var(--ff-p-duration, 10s) ease-in-out infinite; }
 .ff-sf-anim-fireworks { animation: ff-sf-firework var(--ff-p-duration, 3.6s) ease-out infinite; }
 
+.ff-sf-scene-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+  z-index: 1;
+  opacity: 0.42;
+}
+
+.ff-sf-scene-layer .ff-scene-svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes ff-sf-scene-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes ff-sf-scene-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+@keyframes ff-sf-scene-float {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50% { transform: translateY(-8px) translateX(4px); }
+}
+
+@keyframes ff-sf-scene-twinkle {
+  0%, 100% { opacity: 0.4; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+.ff-sf-scene-layer .ff-scene-bob {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ff-sf-scene-bob 3.8s ease-in-out infinite;
+}
+
+.ff-sf-scene-layer .ff-scene-sway {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: ff-sf-scene-sway 4.6s ease-in-out infinite;
+}
+
+.ff-sf-scene-layer .ff-scene-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ff-sf-scene-float 5.2s ease-in-out infinite;
+}
+
+.ff-sf-scene-layer .ff-scene-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ff-sf-scene-twinkle 3.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ff-sf-particle {
+  .ff-sf-particle,
+  .ff-sf-scene-layer .ff-scene-bob,
+  .ff-sf-scene-layer .ff-scene-sway,
+  .ff-sf-scene-layer .ff-scene-float,
+  .ff-sf-scene-layer .ff-scene-twinkle {
     animation: none !important;
     opacity: 0.55 !important;
   }

@@ -126,6 +126,86 @@
   }
 }
 
+/* =========================================================================
+   Blinkit-Inspired Illustrated Festive Scene Layer & Mascot Animations
+   ========================================================================= */
+
+.ff-scene-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+  z-index: 1;
+  opacity: 0.42;
+}
+
+.ff-scene-layer--compact {
+  opacity: 0.36;
+}
+
+.ff-scene-svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes ff-scene-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes ff-scene-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+@keyframes ff-scene-float {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50% { transform: translateY(-8px) translateX(4px); }
+}
+
+@keyframes ff-scene-twinkle {
+  0%, 100% { opacity: 0.4; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+.ff-scene-bob {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ff-scene-bob 3.8s ease-in-out infinite;
+}
+
+.ff-scene-sway {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: ff-scene-sway 4.6s ease-in-out infinite;
+}
+
+.ff-scene-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ff-scene-float 5.2s ease-in-out infinite;
+}
+
+.ff-scene-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ff-scene-twinkle 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-scene-bob,
+  .ff-scene-sway,
+  .ff-scene-float,
+  .ff-scene-twinkle {
+    animation: none !important;
+  }
+}
+
 @keyframes ff-twinkle {
   0%, 100% {
     transform: scale(0.65) rotate(0deg);
