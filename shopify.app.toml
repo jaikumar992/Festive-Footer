@@ -1,7 +1,7 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "9aa7ba97116960dadd73f136d72038c2"
-application_url = "https://example.com"
+application_url = "https://festive-footer.vercel.app"
 embedded = true
 name = "Festive Footer"
 
@@ -71,7 +71,10 @@ api_version = "2026-10"
   query_filter = "product.status:'ACTIVE'"
 
 [auth]
-redirect_urls = [ "https://example.com/api/auth" ]
+redirect_urls = [
+  "https://festive-footer.vercel.app/api/auth",
+  "https://festive-footer.vercel.app/auth/callback"
+]
 
 [build]
 include_config_on_deploy = true
