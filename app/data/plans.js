@@ -1,6 +1,6 @@
 /**
- * Centralized pricing & subscription plan configuration (Frontend Demo Only).
- * No real payments or Shopify Billing API charges are performed.
+ * Centralized pricing & subscription plan configuration.
+ * Paid plans are billed in USD via the Shopify Billing API (every 30 days).
  */
 
 export const PLAN_IDS = {
@@ -76,8 +76,10 @@ export const PLANS = {
   },
   [PLAN_IDS.BASIC]: {
     id: PLAN_IDS.BASIC,
+    shopifyPlanName: "Festive Footer Basic",
     name: "Basic",
     priceMonthly: 59,
+    currency: "USD",
     priceLabel: "$59",
     periodLabel: "/month",
     tagline: "More festivals, full colors, animations & no branding.",
@@ -104,8 +106,10 @@ export const PLANS = {
   },
   [PLAN_IDS.PRO]: {
     id: PLAN_IDS.PRO,
+    shopifyPlanName: "Festive Footer Pro",
     name: "Pro",
     priceMonthly: 109,
+    currency: "USD",
     priceLabel: "$109",
     periodLabel: "/month",
     tagline: "Unlimited designs, all 22 templates & advanced controls.",
@@ -133,7 +137,7 @@ export const PLANS = {
 };
 
 export const COMPARISON_ROWS = [
-  { label: "Monthly price (Demo)", free: "$0", basic: "$59", pro: "$109" },
+  { label: "Monthly price (USD)", free: "$0", basic: "$59", pro: "$109" },
   { label: "Festive templates", free: "3", basic: "12", pro: "All 22" },
   { label: "Saved designs", free: "1", basic: "5", pro: "Unlimited" },
   { label: "Logo, brand, text & links", free: true, basic: true, pro: true },

@@ -161,6 +161,7 @@ export function ThemeProvider({
   connectedShop = "",
   themeEditorUrl = "",
   initialPublishedTheme = null,
+  initialSubscription = null,
 }) {
   const defaultStoreName = useMemo(() => {
     if (!connectedShop) return DEFAULT_APP_SETTINGS.demoStoreName;
@@ -242,7 +243,22 @@ export function ThemeProvider({
     content: null,
   });
   const [applyAllModalOpen, setApplyAllModalOpen] = useState(false);
-  const [currentPlanId, setCurrentPlanId] = useState(PLAN_IDS.FREE);
+  // Plan status is ALWAYS derived from the server-verified Shopify Billing subscription.
+  const subscription = useMemo(
+    () =>
+      initialSubscription && PLANS[initialSubscription.planId]
+        ? initialSubscription
+        : {
+            planId: PLAN_IDS.FREE,
+            subscriptionId: null,
+            subscriptionName: null,
+            status: "NONE",
+            currentPeriodEnd: null,
+            test: false,
+          },
+    [initialSubscription],
+  );
+  const currentPlanId = subscription.planId;
   const [upgradeModal, setUpgradeModal] = useState({
     open: false,
     requiredPlan: PLAN_IDS.BASIC,
@@ -254,13 +270,6 @@ export function ThemeProvider({
 
   // Hydrate & safely migrate legacy shared LocalStorage ONCE on client
   useEffect(() => {
-    const storedPlan = readStorage(STORAGE_KEYS.PLAN, PLAN_IDS.FREE);
-    if (storedPlan && PLANS[storedPlan]) {
-      setCurrentPlanId(storedPlan);
-    } else {
-      setCurrentPlanId(PLAN_IDS.FREE);
-    }
-
     const storedSettings = readStorage(STORAGE_KEYS.SETTINGS, null);
     const mergedSettings = mergeWithBaseline(initialSettings, storedSettings);
     setSettings(mergedSettings);
@@ -404,34 +413,6 @@ export function ThemeProvider({
   const closeUpgradeModal = useCallback(() => {
     setUpgradeModal((prev) => ({ ...prev, open: false }));
   }, []);
-
-  const changePlan = useCallback(
-    (nextPlanId) => {
-      if (!PLANS[nextPlanId]) return;
-      const nextPlan = getPlanById(nextPlanId);
-      const prevPlan = getPlanById(currentPlanId);
-      if (nextPlanId === currentPlanId) return;
-
-      setCurrentPlanId(nextPlanId);
-      writeStorage(STORAGE_KEYS.PLAN, nextPlanId);
-
-      const isDowngrade =
-        (nextPlan.priceMonthly || 0) < (prevPlan.priceMonthly || 0);
-      const preservedMsg =
-        isDowngrade &&
-        Number.isFinite(nextPlan.savedDesignLimit) &&
-        savedDesigns.length > nextPlan.savedDesignLimit
-          ? ` Your ${savedDesigns.length} existing saved designs were preserved.`
-          : "";
-
-      pushToast(
-        `Demo Mode: Switched to ${nextPlan.name} plan (${nextPlan.priceLabel}${nextPlan.periodLabel}).${preservedMsg}`,
-        "success",
-        4500,
-      );
-    },
-    [currentPlanId, savedDesigns.length, pushToast],
-  );
 
   const currentPlan = useMemo(() => getPlanById(currentPlanId), [currentPlanId]);
 
@@ -1023,7 +1004,6 @@ export function ThemeProvider({
     editorHistory.reset({ theme: freshTheme, content: freshContent });
     setBaselineJson(JSON.stringify({ theme: freshTheme, content: freshContent }));
     setPreviewDevice("desktop");
-    setCurrentPlanId(PLAN_IDS.FREE);
     pushToast("All saved demo data cleared from browser storage.", "success");
   }, [initialSettings, defaultStoreName, editorHistory, pushToast]);
 
@@ -1119,9 +1099,9 @@ export function ThemeProvider({
     previewModal,
     openPreviewModal,
     closePreviewModal,
+    subscription,
     currentPlanId,
     currentPlan,
-    changePlan,
     canAccessTemplate,
     getRequiredPlanForTemplate,
     hasFeature,

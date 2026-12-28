@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router";
-import { X, Lock, Check, Crown, Info } from "lucide-react";
+import { X, Lock, Check, Crown, ShieldCheck } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { getPlanById } from "../../data/plans";
 
@@ -97,11 +97,11 @@ export function UpgradeModal() {
             </ul>
           </div>
 
-          <div className="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900">
-            <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-600" />
+          <div className="flex items-start gap-2 rounded-lg bg-indigo-50 border border-indigo-200 px-3 py-2 text-[11px] text-indigo-900">
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5 text-indigo-600" />
             <span>
-              <strong>Demo Mode:</strong> Switching plans is instant and stored locally in your
-              browser. No payment or billing charge occurs.
+              <strong>Shopify Billing:</strong> Subscriptions are billed securely through Shopify
+              in USD. Features unlock automatically after payment approval.
             </span>
           </div>
         </div>

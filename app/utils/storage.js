@@ -12,7 +12,6 @@ export const STORAGE_KEYS = {
   SAVED_DESIGNS: "ff_saved_designs_v1",
   RECENT_THEMES: "ff_recent_themes_v1",
   SETTINGS: "ff_app_settings_v1",
-  PLAN: "ff_demo_plan_v1",
 };
 
 function isStorageAvailable() {

@@ -2,40 +2,46 @@ import { useLoaderData, useRouteError } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
 import { authenticate } from "../shopify.server";
+import { getVerifiedSubscription } from "../billing.server";
 import { ThemeProvider } from "../context/ThemeContext";
 import { AppLayout } from "../components/layout/AppLayout";
 
 export const loader = async ({ request }) => {
-  const { admin, session } = await authenticate.admin(request);
+  const { admin, session, billing } = await authenticate.admin(request);
   const shop = session?.shop || "";
   const shopHandle = shop.replace(/\.myshopify\.com$/i, "");
   const themeEditorUrl = shopHandle
     ? `https://admin.shopify.com/store/${shopHandle}/themes/current/editor?context=apps`
     : "";
 
-  let publishedTheme = null;
-  try {
-    const res = await admin.graphql(
-      `#graphql
-        query GetActiveFestiveFooter {
-          currentAppInstallation {
-            metafield(namespace: "festive_footer", key: "active_theme") {
-              value
-            }
+  const [subscription, publishedTheme] = await Promise.all([
+    getVerifiedSubscription(billing),
+    (async () => {
+      try {
+        const res = await admin.graphql(
+          `#graphql
+            query GetActiveFestiveFooter {
+              currentAppInstallation {
+                metafield(namespace: "festive_footer", key: "active_theme") {
+                  value
+                }
+              }
+            }`,
+        );
+        const json = await res.json();
+        const raw = json?.data?.currentAppInstallation?.metafield?.value;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.enabled !== false && parsed.id) {
+            return parsed;
           }
-        }`,
-    );
-    const json = await res.json();
-    const raw = json?.data?.currentAppInstallation?.metafield?.value;
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.enabled !== false && parsed.id) {
-        publishedTheme = parsed;
+        }
+      } catch {
+        // Gracefully continue if metafield isn't initialized yet
       }
-    }
-  } catch {
-    // Gracefully continue if metafield isn't initialized yet
-  }
+      return null;
+    })(),
+  ]);
 
   // eslint-disable-next-line no-undef
   return {
@@ -43,11 +49,12 @@ export const loader = async ({ request }) => {
     shop,
     themeEditorUrl,
     publishedTheme,
+    subscription,
   };
 };
 
 export default function App() {
-  const { apiKey, shop, themeEditorUrl, publishedTheme } = useLoaderData();
+  const { apiKey, shop, themeEditorUrl, publishedTheme, subscription } = useLoaderData();
 
   return (
     <AppProvider apiKey={apiKey}>
@@ -63,6 +70,7 @@ export default function App() {
         connectedShop={shop}
         themeEditorUrl={themeEditorUrl}
         initialPublishedTheme={publishedTheme}
+        initialSubscription={subscription}
       >
         <AppLayout />
       </ThemeProvider>
