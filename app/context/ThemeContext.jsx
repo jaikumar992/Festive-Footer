@@ -161,7 +161,8 @@ export function ThemeProvider({
   connectedShop = "",
   themeEditorUrl = "",
   initialPublishedTheme = null,
-  initialSubscription = null,
+  initialPlanId = PLAN_IDS.FREE,
+  activeSubscription = null,
 }) {
   const defaultStoreName = useMemo(() => {
     if (!connectedShop) return DEFAULT_APP_SETTINGS.demoStoreName;
@@ -243,28 +244,20 @@ export function ThemeProvider({
     content: null,
   });
   const [applyAllModalOpen, setApplyAllModalOpen] = useState(false);
-  // Plan status is ALWAYS derived from the server-verified Shopify Billing subscription.
-  const subscription = useMemo(
-    () =>
-      initialSubscription && PLANS[initialSubscription.planId]
-        ? initialSubscription
-        : {
-            planId: PLAN_IDS.FREE,
-            subscriptionId: null,
-            subscriptionName: null,
-            status: "NONE",
-            currentPeriodEnd: null,
-            test: false,
-          },
-    [initialSubscription],
-  );
-  const currentPlanId = subscription.planId;
+  const resolvedInitialPlan = PLANS[initialPlanId] ? initialPlanId : PLAN_IDS.FREE;
+  const [currentPlanId, setCurrentPlanId] = useState(resolvedInitialPlan);
   const [upgradeModal, setUpgradeModal] = useState({
     open: false,
     requiredPlan: PLAN_IDS.BASIC,
     featureName: "",
     reason: "",
   });
+
+  // Keep plan synced with Shopify's active subscription from the server loader
+  useEffect(() => {
+    const nextPlan = PLANS[initialPlanId] ? initialPlanId : PLAN_IDS.FREE;
+    setCurrentPlanId(nextPlan);
+  }, [initialPlanId]);
 
   const skipFirstDraftPersist = useRef(true);
 
@@ -413,6 +406,34 @@ export function ThemeProvider({
   const closeUpgradeModal = useCallback(() => {
     setUpgradeModal((prev) => ({ ...prev, open: false }));
   }, []);
+
+  const changePlan = useCallback(
+    (nextPlanId) => {
+      if (!PLANS[nextPlanId]) return;
+      const nextPlan = getPlanById(nextPlanId);
+      const prevPlan = getPlanById(currentPlanId);
+      if (nextPlanId === currentPlanId) return;
+
+      setCurrentPlanId(nextPlanId);
+      writeStorage(STORAGE_KEYS.PLAN, nextPlanId);
+
+      const isDowngrade =
+        (nextPlan.priceMonthly || 0) < (prevPlan.priceMonthly || 0);
+      const preservedMsg =
+        isDowngrade &&
+        Number.isFinite(nextPlan.savedDesignLimit) &&
+        savedDesigns.length > nextPlan.savedDesignLimit
+          ? ` Your ${savedDesigns.length} existing saved designs were preserved.`
+          : "";
+
+      pushToast(
+        `Your plan is now ${nextPlan.name} (${nextPlan.priceLabel}${nextPlan.periodLabel}).${preservedMsg}`,
+        "success",
+        4500,
+      );
+    },
+    [currentPlanId, savedDesigns.length, pushToast],
+  );
 
   const currentPlan = useMemo(() => getPlanById(currentPlanId), [currentPlanId]);
 
@@ -1004,6 +1025,7 @@ export function ThemeProvider({
     editorHistory.reset({ theme: freshTheme, content: freshContent });
     setBaselineJson(JSON.stringify({ theme: freshTheme, content: freshContent }));
     setPreviewDevice("desktop");
+    setCurrentPlanId(PLAN_IDS.FREE);
     pushToast("All saved demo data cleared from browser storage.", "success");
   }, [initialSettings, defaultStoreName, editorHistory, pushToast]);
 
@@ -1099,9 +1121,10 @@ export function ThemeProvider({
     previewModal,
     openPreviewModal,
     closePreviewModal,
-    subscription,
     currentPlanId,
     currentPlan,
+    activeSubscription,
+    changePlan,
     canAccessTemplate,
     getRequiredPlanForTemplate,
     hasFeature,

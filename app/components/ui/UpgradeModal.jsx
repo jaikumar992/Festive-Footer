@@ -1,15 +1,20 @@
-import React, { useEffect } from "react";
-import { useNavigate } from "react-router";
-import { X, Lock, Check, Crown, ShieldCheck } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { useFetcher, useNavigate } from "react-router";
+import { X, Lock, Check, Crown, Info, Loader2, ExternalLink, AlertCircle } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { getPlanById } from "../../data/plans";
 
 export function UpgradeModal() {
   const navigate = useNavigate();
-  const { upgradeModal, closeUpgradeModal, currentPlan } = useTheme();
+  const fetcher = useFetcher();
+  const { upgradeModal, closeUpgradeModal, currentPlan, pushToast } = useTheme();
+  const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
-    if (!upgradeModal.open) return;
+    if (!upgradeModal.open) {
+      setErrorMsg("");
+      return;
+    }
     const handleKey = (e) => {
       if (e.key === "Escape") closeUpgradeModal();
     };
@@ -17,12 +22,41 @@ export function UpgradeModal() {
     return () => window.removeEventListener("keydown", handleKey);
   }, [upgradeModal.open, closeUpgradeModal]);
 
+  useEffect(() => {
+    if (!fetcher.data) return;
+    if (fetcher.data.ok && fetcher.data.confirmationUrl) {
+      const url = fetcher.data.confirmationUrl;
+      closeUpgradeModal();
+      try {
+        window.open(url, "_top");
+      } catch {
+        window.location.href = url;
+      }
+      return;
+    }
+    if (fetcher.data.ok === false) {
+      const msg = fetcher.data.error || "Unable to open Shopify plan approval page.";
+      setErrorMsg(msg);
+      pushToast(msg, "error", 5500);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fetcher.data]);
+
   if (!upgradeModal.open) return null;
 
   const targetPlan = getPlanById(upgradeModal.requiredPlan);
+  const isSubmitting = fetcher.state !== "idle";
   const title = upgradeModal.featureName
     ? `Unlock ${upgradeModal.featureName}`
     : `Upgrade to ${targetPlan.name}`;
+
+  const handleUpgrade = () => {
+    setErrorMsg("");
+    const formData = new FormData();
+    formData.set("intent", "subscribe");
+    formData.set("planId", targetPlan.id);
+    fetcher.submit(formData, { method: "post", action: "/app/pricing" });
+  };
 
   const handleViewPricing = () => {
     closeUpgradeModal();
@@ -36,7 +70,7 @@ export function UpgradeModal() {
       aria-modal="true"
       aria-labelledby="ff-upgrade-modal-title"
       onClick={(e) => {
-        if (e.target === e.currentTarget) closeUpgradeModal();
+        if (e.target === e.currentTarget && !isSubmitting) closeUpgradeModal();
       }}
     >
       <div className="w-full max-w-md bg-white rounded-2xl border border-[#E1E3E5] shadow-modal overflow-hidden">
@@ -65,6 +99,7 @@ export function UpgradeModal() {
           </div>
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={closeUpgradeModal}
             aria-label="Close upgrade modal"
             className="btn-ghost p-1.5 -mr-1.5 -mt-1"
@@ -83,7 +118,7 @@ export function UpgradeModal() {
               <span className="text-sm font-semibold text-indigo-700">
                 {targetPlan.priceLabel}
                 <span className="text-xs font-normal text-[#616569]">
-                  {targetPlan.periodLabel}
+                  {targetPlan.periodLabel} USD
                 </span>
               </span>
             </div>
@@ -97,19 +132,49 @@ export function UpgradeModal() {
             </ul>
           </div>
 
+          {errorMsg && (
+            <div className="flex items-start gap-2 rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-[11px] text-rose-800">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-rose-600" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
           <div className="flex items-start gap-2 rounded-lg bg-indigo-50 border border-indigo-200 px-3 py-2 text-[11px] text-indigo-900">
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5 text-indigo-600" />
+            <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-indigo-600" />
             <span>
-              <strong>Shopify Billing:</strong> Subscriptions are billed securely through Shopify
-              in USD. Features unlock automatically after payment approval.
+              <strong>Shopify Billing:</strong> You&apos;ll be redirected to Shopify&apos;s official
+              approval page to confirm your subscription.
             </span>
           </div>
         </div>
 
         {/* Actions */}
         <div className="flex flex-wrap items-center justify-end gap-2 px-6 py-4 mt-2 bg-[#F6F6F7] border-t border-[#E1E3E5]">
-          <button type="button" onClick={handleViewPricing} className="btn-primary text-xs">
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={handleViewPricing}
+            className="btn-secondary text-xs"
+          >
             View Plans & Pricing
+          </button>
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={handleUpgrade}
+            className="btn-primary text-xs"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                Opening Approval Page…
+              </>
+            ) : (
+              <>
+                <span>Upgrade to {targetPlan.name}</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </>
+            )}
           </button>
         </div>
       </div>

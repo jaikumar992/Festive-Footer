@@ -1,6 +1,6 @@
 /**
  * Centralized pricing & subscription plan configuration.
- * Paid plans are billed in USD via the Shopify Billing API (every 30 days).
+ * Synced with Shopify Billing API (app/billing.server.js).
  */
 
 export const PLAN_IDS = {
@@ -76,10 +76,8 @@ export const PLANS = {
   },
   [PLAN_IDS.BASIC]: {
     id: PLAN_IDS.BASIC,
-    shopifyPlanName: "Festive Footer Basic",
     name: "Basic",
     priceMonthly: 59,
-    currency: "USD",
     priceLabel: "$59",
     periodLabel: "/month",
     tagline: "More festivals, full colors, animations & no branding.",
@@ -106,10 +104,8 @@ export const PLANS = {
   },
   [PLAN_IDS.PRO]: {
     id: PLAN_IDS.PRO,
-    shopifyPlanName: "Festive Footer Pro",
     name: "Pro",
     priceMonthly: 109,
-    currency: "USD",
     priceLabel: "$109",
     periodLabel: "/month",
     tagline: "Unlimited designs, all 22 templates & advanced controls.",

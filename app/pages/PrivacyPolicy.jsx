@@ -34,9 +34,8 @@ const SECTIONS = [
         </li>
         <li>
           <strong>Browser Local Storage:</strong> Draft template customizations, saved designs,
-          editor preferences are stored locally in your browser&rsquo;s LocalStorage for a fast
-          editing experience. Subscription plans are billed and verified directly through Shopify
-          Billing.
+          editor preferences, and demo plan selections are stored locally in your browser&rsquo;s
+          LocalStorage for a fast editing experience.
         </li>
         <li>
           <strong>No Shopper Personal Data:</strong> Festive Footer does not collect, store, or

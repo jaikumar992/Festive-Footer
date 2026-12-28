@@ -1,19 +1,18 @@
-import React, { useState } from "react";
-import { Form, useNavigation, useSubmit } from "react-router";
+import React, { useEffect, useState } from "react";
+import { useFetcher, useLoaderData, useRevalidator } from "react-router";
 import {
   Check,
   Minus,
-  ShieldCheck,
+  Info,
   Sparkles,
   Crown,
   Bookmark,
   Layers,
   AlertCircle,
   Loader2,
-  FlaskConical,
+  ExternalLink,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
-import { ConfirmationModal } from "../components/ui/ConfirmationModal";
 import {
   PLANS,
   PLAN_IDS,
@@ -39,48 +38,98 @@ function ComparisonCell({ value }) {
   return <span className="text-xs font-medium text-[#1A1C1E]">{value}</span>;
 }
 
-export function Pricing({
-  subscription: propSubscription = null,
-  billingNotice = null,
-  isTestBilling = false,
-  actionError = null,
-}) {
+export function Pricing() {
+  const loaderData = useLoaderData() || {};
+  const fetcher = useFetcher();
+  const revalidator = useRevalidator();
   const {
-    subscription: ctxSubscription,
-    currentPlanId: ctxPlanId,
-    currentPlan,
+    currentPlanId: contextPlanId,
+    activeSubscription: contextSub,
+    changePlan,
     savedDesigns,
     themes,
+    pushToast,
   } = useTheme();
-  const navigation = useNavigation();
-  const submit = useSubmit();
-  const [cancelModalOpen, setCancelModalOpen] = useState(false);
 
-  const activeSubscription = propSubscription || ctxSubscription;
-  const currentPlanId = activeSubscription?.planId || ctxPlanId;
-  const isSubmitting = navigation.state === "submitting" || navigation.state === "loading";
-  const submittingPlanId = navigation.formData?.get("planId") || null;
+  const [pendingPlanId, setPendingPlanId] = useState(null);
+  const [billingError, setBillingError] = useState("");
 
-  const savedLimitLabel = formatSavedDesignLimit(currentPlan.savedDesignLimit);
-  const exceedsSavedLimit =
-    Number.isFinite(currentPlan.savedDesignLimit) &&
-    savedDesigns.length > currentPlan.savedDesignLimit;
+  const activePlanId = loaderData.currentPlanId || contextPlanId || PLAN_IDS.FREE;
+  const activeSubscription = loaderData.activeSubscription ?? contextSub;
+  const activePlan = PLANS[activePlanId] || PLANS[PLAN_IDS.FREE];
+  const isSubmitting = fetcher.state !== "idle";
 
-  const formattedPeriodEnd = activeSubscription?.currentPeriodEnd
-    ? new Date(activeSubscription.currentPeriodEnd).toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      })
-    : null;
+  // Keep ThemeContext in sync with the live server plan
+  useEffect(() => {
+    if (loaderData.currentPlanId && loaderData.currentPlanId !== contextPlanId) {
+      changePlan(loaderData.currentPlanId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaderData.currentPlanId]);
 
-  const handleConfirmCancel = () => {
-    setCancelModalOpen(false);
-    const fd = new FormData();
-    fd.set("intent", "cancel");
-    fd.set("planId", PLAN_IDS.FREE);
-    submit(fd, { method: "post" });
+  // Redirect top window to Shopify's official Billing Approval Page
+  useEffect(() => {
+    if (!fetcher.data) return;
+
+    if (fetcher.data.ok && fetcher.data.confirmationUrl) {
+      setBillingError("");
+      const url = fetcher.data.confirmationUrl;
+      try {
+        window.open(url, "_top");
+      } catch {
+        window.location.href = url;
+      }
+      return;
+    }
+
+    if (fetcher.data.ok && fetcher.data.cancelled) {
+      setBillingError("");
+      setPendingPlanId(null);
+      changePlan(PLAN_IDS.FREE);
+      revalidator.revalidate();
+      return;
+    }
+
+    if (fetcher.data.ok === false) {
+      setPendingPlanId(null);
+      const msg =
+        fetcher.data.error || "Unable to start Shopify Billing. Please try again.";
+      setBillingError(msg);
+      pushToast(msg, "error", 5500);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fetcher.data]);
+
+  const handlePlanSelect = (targetPlanId) => {
+    setBillingError("");
+    setPendingPlanId(targetPlanId);
+
+    const formData = new FormData();
+    formData.set("planId", targetPlanId);
+    formData.set(
+      "intent",
+      targetPlanId === PLAN_IDS.FREE ? "cancel" : "subscribe",
+    );
+    fetcher.submit(formData, { method: "post", action: "/app/pricing" });
   };
+
+  const savedLimitLabel = formatSavedDesignLimit(activePlan.savedDesignLimit);
+  const exceedsSavedLimit =
+    Number.isFinite(activePlan.savedDesignLimit) &&
+    savedDesigns.length > activePlan.savedDesignLimit;
+
+  const billingReturnBanner =
+    loaderData.billingReturn && loaderData.requestedPlan
+      ? activePlanId === loaderData.requestedPlan
+        ? {
+            type: "success",
+            text: `Your ${activePlan.name} plan (${activePlan.priceLabel}${activePlan.periodLabel}) is now active via Shopify Billing!`,
+          }
+        : {
+            type: "info",
+            text: `Subscription approval was not completed. Your current active plan remains ${activePlan.name}.`,
+          }
+      : null;
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
@@ -95,76 +144,67 @@ export function Pricing({
             Choose the right plan for your store
           </h1>
           <p className="mt-1 text-sm text-[#616569]">
-            Billed securely in USD through your Shopify account every 30 days. Upgrade, downgrade,
-            or cancel anytime.
+            Unlock more festive templates, animations, saved designs, and advanced customization.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
-          {isTestBilling && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
-              <FlaskConical className="w-3.5 h-3.5" />
-              Test Billing Mode
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
-            <Check className="w-3.5 h-3.5" />
-            Current Plan: {currentPlan.name} ({currentPlan.priceLabel}
-            {currentPlan.periodLabel})
-          </span>
-        </div>
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold self-start md:self-auto">
+          <Check className="w-3.5 h-3.5" />
+          Current Plan: {activePlan.name} ({activePlan.priceLabel}
+          {activePlan.periodLabel})
+        </span>
       </div>
 
-      {/* Action Error Banner */}
-      {actionError && (
+      {/* Billing Return Confirmation Banner */}
+      {billingReturnBanner && (
+        <div
+          className={`rounded-xl border px-4 py-3 flex items-start gap-2.5 text-xs ${
+            billingReturnBanner.type === "success"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+              : "border-indigo-200 bg-indigo-50 text-indigo-900"
+          }`}
+        >
+          <Check className="w-4 h-4 shrink-0 mt-0.5" />
+          <p className="font-medium leading-relaxed">{billingReturnBanner.text}</p>
+        </div>
+      )}
+
+      {/* Error Banner */}
+      {billingError && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 flex items-start gap-2.5 text-xs text-rose-900">
           <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold">Billing Update Failed</p>
-            <p className="text-rose-800 mt-0.5">{actionError}</p>
-          </div>
+          <p className="font-medium leading-relaxed">{billingError}</p>
         </div>
       )}
 
-      {/* Return Notice Banners */}
-      {billingNotice === "updated" && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex items-start gap-2.5 text-xs text-emerald-900">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold">Subscription Verified</p>
-            <p className="text-emerald-800 mt-0.5">
-              Your current plan status has been verified directly with Shopify Billing. You are now
-              on the <strong>{currentPlan.name}</strong> plan.
-            </p>
-          </div>
+      {/* Shopify Billing Info Banner */}
+      <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 flex items-start gap-2.5 text-xs text-indigo-950">
+        <Info className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+        <div className="space-y-0.5">
+          <p className="font-semibold">
+            Secure Shopify Billing (USD · Recurring every 30 days)
+            {activeSubscription?.test ? " · Test Charge" : ""}
+          </p>
+          <p className="text-indigo-900/85 leading-relaxed">
+            Selecting a paid plan opens Shopify&apos;s official charge approval page. Charges are
+            managed directly through your Shopify invoice. Downgrading never deletes your existing
+            saved designs.
+          </p>
         </div>
-      )}
-
-      {billingNotice === "cancelled" && (
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 flex items-start gap-2.5 text-xs text-slate-800">
-          <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold">Subscription Cancelled</p>
-            <p className="text-slate-600 mt-0.5">
-              Your paid subscription has been cancelled and your store is now on the Free plan. All
-              existing saved designs have been preserved.
-            </p>
-          </div>
-        </div>
-      )}
+      </div>
 
       {/* Current Usage Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="shopify-card p-4 flex items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-medium text-[#616569]">Active Plan</div>
+            <div className="text-xs font-medium text-[#616569]">Active Shopify Plan</div>
             <div className="mt-1 text-lg font-semibold text-[#1A1C1E]">
-              {currentPlan.name}
+              {activePlan.name}
             </div>
             <div className="text-xs text-[#6D7175]">
-              {currentPlan.priceLabel}
-              {currentPlan.periodLabel} USD
-              {formattedPeriodEnd ? ` · Renews ${formattedPeriodEnd}` : ""}
+              {activePlan.priceLabel}
+              {activePlan.periodLabel}
+              {activeSubscription?.status === "ACTIVE" ? " · Active" : ""}
             </div>
           </div>
           <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
@@ -176,7 +216,7 @@ export function Pricing({
           <div>
             <div className="text-xs font-medium text-[#616569]">Template Access</div>
             <div className="mt-1 text-lg font-semibold text-[#1A1C1E]">
-              {Math.min(currentPlan.templateLimit, themes.length)} / {themes.length}
+              {Math.min(activePlan.templateLimit, themes.length)} / {themes.length}
             </div>
             <div className="text-xs text-[#6D7175]">Festive footer templates unlocked</div>
           </div>
@@ -194,7 +234,7 @@ export function Pricing({
             <div className="text-xs text-[#6D7175]">
               {exceedsSavedLimit
                 ? "Existing designs preserved (upgrade to add more)"
-                : "Preserved when changing plans"}
+                : "Stored locally in browser"}
             </div>
           </div>
           <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
@@ -207,10 +247,10 @@ export function Pricing({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
         {PLAN_ORDER.map((planId) => {
           const plan = PLANS[planId];
-          const isCurrent = currentPlanId === planId;
-          const isUpgrade = isPlanHigher(planId, currentPlanId);
-          const isDowngrade = isPlanLower(planId, currentPlanId);
-          const isThisSubmitting = isSubmitting && submittingPlanId === planId;
+          const isCurrent = activePlanId === planId;
+          const isUpgrade = isPlanHigher(planId, activePlanId);
+          const isDowngrade = isPlanLower(planId, activePlanId);
+          const isThisPending = isSubmitting && pendingPlanId === planId;
 
           return (
             <section
@@ -250,7 +290,9 @@ export function Pricing({
                   {plan.priceLabel}
                 </span>
                 <span className="text-sm text-[#616569]">{plan.periodLabel}</span>
-                <span className="ml-1 text-[11px] font-medium text-[#8C9196]">USD</span>
+                {plan.priceMonthly > 0 && (
+                  <span className="ml-1 text-[11px] font-medium text-[#6D7175]">USD</span>
+                )}
               </div>
 
               {/* Action Button */}
@@ -264,60 +306,43 @@ export function Pricing({
                     <Check className="w-4 h-4 text-emerald-600" />
                     Current Plan
                   </button>
-                ) : plan.id === PLAN_IDS.FREE && isDowngrade ? (
+                ) : isUpgrade ? (
                   <button
                     type="button"
                     disabled={isSubmitting}
-                    onClick={() => setCancelModalOpen(true)}
-                    className="w-full btn-secondary py-2.5 text-xs"
+                    onClick={() => handlePlanSelect(plan.id)}
+                    className="w-full btn-primary py-2.5 text-xs"
                   >
-                    {isThisSubmitting ? (
+                    {isThisPending ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        Cancelling…
+                        Opening Approval Page…
                       </>
                     ) : (
-                      "Cancel & Switch to Free"
+                      <>
+                        <span>Upgrade to {plan.name}</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </>
                     )}
                   </button>
-                ) : isUpgrade ? (
-                  <Form method="post">
-                    <input type="hidden" name="intent" value="upgrade" />
-                    <input type="hidden" name="planId" value={plan.id} />
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full btn-primary py-2.5 text-xs"
-                    >
-                      {isThisSubmitting ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          Redirecting to Shopify…
-                        </>
-                      ) : (
-                        `Upgrade to ${plan.name}`
-                      )}
-                    </button>
-                  </Form>
                 ) : isDowngrade ? (
-                  <Form method="post">
-                    <input type="hidden" name="intent" value="downgrade" />
-                    <input type="hidden" name="planId" value={plan.id} />
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full btn-secondary py-2.5 text-xs"
-                    >
-                      {isThisSubmitting ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          Redirecting to Shopify…
-                        </>
-                      ) : (
-                        `Downgrade to ${plan.name}`
-                      )}
-                    </button>
-                  </Form>
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => handlePlanSelect(plan.id)}
+                    className="w-full btn-secondary py-2.5 text-xs"
+                  >
+                    {isThisPending ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        {plan.id === PLAN_IDS.FREE
+                          ? "Cancelling Plan…"
+                          : "Opening Approval Page…"}
+                      </>
+                    ) : (
+                      <span>Downgrade to {plan.name}</span>
+                    )}
+                  </button>
                 ) : null}
               </div>
 
@@ -333,16 +358,6 @@ export function Pricing({
             </section>
           );
         })}
-      </div>
-
-      {/* Billing Security Note */}
-      <div className="rounded-xl border border-[#E1E3E5] bg-white px-4 py-3 flex items-start gap-2.5 text-xs text-[#4A4E54]">
-        <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-        <p className="leading-relaxed">
-          All subscriptions are processed securely through <strong>Shopify Billing</strong> and
-          appear on your regular Shopify invoice. Features unlock automatically once Shopify
-          confirms payment approval. Existing saved designs are never deleted when downgrading.
-        </p>
       </div>
 
       {/* Feature Comparison Table */}
@@ -363,7 +378,7 @@ export function Pricing({
                 </th>
                 {PLAN_ORDER.map((planId) => {
                   const plan = PLANS[planId];
-                  const isCurrent = currentPlanId === planId;
+                  const isCurrent = activePlanId === planId;
                   return (
                     <th
                       key={planId}
@@ -409,19 +424,6 @@ export function Pricing({
           </table>
         </div>
       </section>
-
-      {/* Cancel Subscription Confirmation Modal */}
-      <ConfirmationModal
-        open={cancelModalOpen}
-        title="Cancel Paid Subscription?"
-        description={`This will cancel your ${currentPlan.name} plan (${currentPlan.priceLabel}${currentPlan.periodLabel} USD) via Shopify Billing and switch your store back to the Free plan. Your existing saved designs will be preserved.`}
-        confirmLabel="Cancel Subscription"
-        cancelLabel="Keep Plan"
-        variant="warning"
-        loading={isSubmitting}
-        onConfirm={handleConfirmCancel}
-        onCancel={() => setCancelModalOpen(false)}
-      />
     </div>
   );
 }
