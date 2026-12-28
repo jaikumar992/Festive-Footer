@@ -2,7 +2,6 @@ import { redirect, Form, useActionData, useLoaderData } from "react-router";
 import { login } from "../../shopify.server";
 import { loginErrorMessage } from "./error.server";
 import { FESTIVAL_THEMES } from "../../data/festivalThemes";
-import { PLANS, PLAN_ORDER } from "../../data/plans";
 import styles from "./styles.module.css";
 
 export const loader = async ({ request }) => {
@@ -352,40 +351,6 @@ export default function App() {
               </article>
             ))}
           </div>
-        </section>
-
-        {/* Pricing Highlights Strip */}
-        <section className={styles.pricingStrip} aria-label="Plans overview">
-          {PLAN_ORDER.map((planId) => {
-            const plan = PLANS[planId];
-            return (
-              <div
-                key={plan.id}
-                className={`${styles.planPill} ${
-                  plan.popular ? styles.planPillPopular : ""
-                }`}
-              >
-                <div className={styles.planPillTop}>
-                  <span className={styles.planName}>{plan.name}</span>
-                  {plan.popular && (
-                    <span className={styles.popularTag}>Most Popular</span>
-                  )}
-                </div>
-                <div className={styles.planPriceRow}>
-                  <span className={styles.planPrice}>{plan.priceLabel}</span>
-                  <span className={styles.planPeriod}>{plan.periodLabel}</span>
-                </div>
-                <span className={styles.planMeta}>
-                  {plan.templateLimit} templates ·{" "}
-                  {Number.isFinite(plan.savedDesignLimit)
-                    ? `${plan.savedDesignLimit} saved ${
-                        plan.savedDesignLimit === 1 ? "design" : "designs"
-                      }`
-                    : "Unlimited designs"}
-                </span>
-              </div>
-            );
-          })}
         </section>
 
         <footer className={styles.footer}>
