@@ -81,7 +81,7 @@ function PlanGateNotice({ requiredPlan, featureName, description, onUpgrade }) {
         onClick={onUpgrade}
         className="w-full btn-primary py-1.5 text-xs"
       >
-        Upgrade to {plan.name} ({plan.priceLabel}{plan.periodLabel})
+        Upgrade to {plan.name}
       </button>
     </div>
   );
@@ -355,7 +355,7 @@ export function CustomizeFooter() {
                             <PlanGateNotice
                               requiredPlan={PLAN_IDS.BASIC}
                               featureName="FestiveFooter Branding Enabled"
-                              description="Free plan displays a subtle 'Powered by FestiveFooter' link in the footer. Upgrade to Basic to remove it."
+                              description="Displays a subtle 'Powered by FestiveFooter' link in the footer. Upgrade to remove it."
                               onUpgrade={() =>
                                 openUpgradeModal({
                                   requiredPlan: PLAN_IDS.BASIC,

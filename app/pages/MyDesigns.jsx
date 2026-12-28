@@ -77,7 +77,7 @@ export function MyDesigns() {
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-2xl font-semibold text-[#1A1C1E] tracking-tight">My Designs</h1>
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold">
-              {savedDesigns.length} / {formatSavedDesignLimit(currentPlan.savedDesignLimit)} · {currentPlan.name}
+              {savedDesigns.length} / {formatSavedDesignLimit(currentPlan.savedDesignLimit)} saved
             </span>
           </div>
           <p className="mt-1 text-sm text-[#616569]">

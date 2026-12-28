@@ -45,9 +45,6 @@ export default function App() {
   const errors = actionData?.errors;
 
   const templateCount = FESTIVAL_THEMES.length;
-  const pricingSummary = PLAN_ORDER.map(
-    (id) => `${PLANS[id].name} ${PLANS[id].priceLabel}`,
-  ).join(" · ");
 
   const features = [
     {
@@ -86,10 +83,10 @@ export default function App() {
       ),
     },
     {
-      title: "Flexible Plans & Pricing",
+      title: "Easy Storefront Publishing",
       description:
-        "Start free with 3 templates, upgrade to Basic for 12 templates and animations, or unlock all templates and unlimited saved designs on Pro.",
-      badge: pricingSummary,
+        "Save multiple custom designs, switch between festivals anytime, and publish directly through Shopify theme app embeds with zero code.",
+      badge: "One-Click Publish",
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M2 18h20L20 7l-5 4-3-6-3 6-5-4-2 11z" />
@@ -229,8 +226,8 @@ export default function App() {
               </div>
               <div className={styles.statDivider} />
               <div className={styles.statItem}>
-                <span className={styles.statValue}>$0</span>
-                <span className={styles.statLabel}>Free to Start</span>
+                <span className={styles.statValue}>1-Click</span>
+                <span className={styles.statLabel}>Publish Embed</span>
               </div>
             </div>
           </div>
@@ -318,7 +315,7 @@ export default function App() {
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M20 6L9 17l-5-5" />
                   </svg>
-                  <span>Start on Free plan</span>
+                  <span>Instant theme preview</span>
                 </div>
                 <div className={styles.trustItem}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

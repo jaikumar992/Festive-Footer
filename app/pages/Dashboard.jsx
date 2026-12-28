@@ -115,7 +115,7 @@ export function Dashboard() {
               {themes.length} Festive Themes
             </div>
             <div className="mt-0.5 text-xs text-indigo-700 font-medium">
-              {Math.min(currentPlan.templateLimit, themes.length)} unlocked on {currentPlan.name}
+              {Math.min(currentPlan.templateLimit, themes.length)} templates available
             </div>
           </div>
           <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
