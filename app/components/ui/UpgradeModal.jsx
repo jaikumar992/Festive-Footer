@@ -6,7 +6,7 @@ import { getPlanById } from "../../data/plans";
 
 export function UpgradeModal() {
   const navigate = useNavigate();
-  const { upgradeModal, closeUpgradeModal, changePlan, currentPlan } = useTheme();
+  const { upgradeModal, closeUpgradeModal, currentPlan } = useTheme();
 
   useEffect(() => {
     if (!upgradeModal.open) return;
@@ -23,11 +23,6 @@ export function UpgradeModal() {
   const title = upgradeModal.featureName
     ? `Unlock ${upgradeModal.featureName}`
     : `Upgrade to ${targetPlan.name}`;
-
-  const handleSwitchDemoPlan = () => {
-    changePlan(targetPlan.id);
-    closeUpgradeModal();
-  };
 
   const handleViewPricing = () => {
     closeUpgradeModal();
@@ -113,11 +108,8 @@ export function UpgradeModal() {
 
         {/* Actions */}
         <div className="flex flex-wrap items-center justify-end gap-2 px-6 py-4 mt-2 bg-[#F6F6F7] border-t border-[#E1E3E5]">
-          <button type="button" onClick={handleViewPricing} className="btn-secondary text-xs">
+          <button type="button" onClick={handleViewPricing} className="btn-primary text-xs">
             View Plans & Pricing
-          </button>
-          <button type="button" onClick={handleSwitchDemoPlan} className="btn-primary text-xs">
-            Switch to {targetPlan.name} (Demo)
           </button>
         </div>
       </div>
