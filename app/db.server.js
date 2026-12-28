@@ -1,11 +1,25 @@
 import { PrismaClient } from "@prisma/client";
 
-if (process.env.NODE_ENV !== "production") {
-  if (!global.prismaGlobal) {
-    global.prismaGlobal = new PrismaClient();
-  }
+const databaseUrl =
+  process.env.DATABASE_URL ||
+  process.env.POSTGRES_PRISMA_URL ||
+  process.env.POSTGRES_URL;
+
+const globalForPrisma = globalThis;
+
+function createPrismaClient() {
+  return new PrismaClient(
+    databaseUrl
+      ? {
+          datasources: {
+            db: { url: databaseUrl },
+          },
+        }
+      : undefined,
+  );
 }
 
-const prisma = global.prismaGlobal ?? new PrismaClient();
+const prisma = globalForPrisma.prismaGlobal ?? createPrismaClient();
+globalForPrisma.prismaGlobal = prisma;
 
 export default prisma;
