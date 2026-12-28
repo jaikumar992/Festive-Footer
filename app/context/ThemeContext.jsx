@@ -810,7 +810,7 @@ export function ThemeProvider({
       const nextMap = {
         ...prev,
         [targetId]: {
-          theme: deepClone(applyModal.theme),
+          theme: deepClone(result.appliedTheme || applyModal.theme),
           content: deepClone(applyModal.content),
           updatedAt: new Date().toISOString(),
         },
@@ -820,7 +820,12 @@ export function ThemeProvider({
     });
 
     if (targetId === draftTheme?.id) {
-      setBaselineJson(JSON.stringify({ theme: applyModal.theme, content: applyModal.content }));
+      setBaselineJson(
+        JSON.stringify({
+          theme: result.appliedTheme || applyModal.theme,
+          content: applyModal.content,
+        }),
+      );
     }
 
     setApplyModal({ open: false, theme: null, content: null, loading: false });

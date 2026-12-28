@@ -1816,8 +1816,22 @@
           esc(bg.gradientDirection || "135deg") + "," + esc(bg.gradientStart || "#111827") + "," + esc(bg.gradientEnd || "#1F2937") + ");"
         : "background-color:" + esc(bg.color || "#111827") + ";background-image:none;";
 
+    var bgOpacity =
+      bg.imageOpacity != null && isFinite(Number(bg.imageOpacity))
+        ? Math.max(0, Math.min(1, Number(bg.imageOpacity)))
+        : 0.25;
+    var bgPos = esc(bg.imagePosition || "center");
+    var bgSize = esc(bg.imageSize || "cover");
     var bgImgHtml = bg.image
-      ? '<div class="ff-sf-bg-image" style="background-image:url(\'' + esc(bg.image) + '\');background-position:' + esc(bg.imagePosition || "center") + ";background-size:" + esc(bg.imageSize || "cover") + ";opacity:" + (bg.imageOpacity != null ? bg.imageOpacity : 0.25) + '"></div>'
+      ? '<div class="ff-sf-bg-image" aria-hidden="true" style="display:block;background-image:url(&quot;' +
+        esc(bg.image) +
+        '&quot;);background-position:' +
+        bgPos +
+        ";background-size:" +
+        bgSize +
+        ";background-repeat:no-repeat;opacity:" +
+        bgOpacity +
+        '">&#8203;</div>'
       : "";
 
     var maxWidthCss = layout.fullWidth !== false ? "100%" : (Number(layout.maxWidth) || 1280) + "px";

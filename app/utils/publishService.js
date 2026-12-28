@@ -36,14 +36,21 @@ export async function publishFooterTheme(themeConfig, { storeName = "Aura Goods 
       };
     }
 
-    writeStorage(STORAGE_KEYS.ACTIVE_THEME, payload);
+    const appliedTheme = {
+      ...payload,
+      ...(data.publishedTheme || {}),
+      background: {
+        ...(payload.background || {}),
+        ...(data.publishedTheme?.background || {}),
+      },
+      appliedAt: data.publishedTheme?.appliedAt || payload.appliedAt,
+    };
+
+    writeStorage(STORAGE_KEYS.ACTIVE_THEME, appliedTheme);
 
     return {
       ok: true,
-      appliedTheme: {
-        ...payload,
-        appliedAt: data.publishedTheme?.appliedAt || payload.appliedAt,
-      },
+      appliedTheme,
       themeEditorUrl: data.themeEditorUrl || null,
       message: data.message || `Applied "${payload.templateName}" to your Shopify storefront.`,
     };
