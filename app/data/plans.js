@@ -77,8 +77,8 @@ export const PLANS = {
   [PLAN_IDS.BASIC]: {
     id: PLAN_IDS.BASIC,
     name: "Basic",
-    priceMonthly: 4.99,
-    priceLabel: "$4.99",
+    priceMonthly: 59,
+    priceLabel: "$59",
     periodLabel: "/month",
     tagline: "More festivals, full colors, animations & no branding.",
     popular: true,
@@ -105,8 +105,8 @@ export const PLANS = {
   [PLAN_IDS.PRO]: {
     id: PLAN_IDS.PRO,
     name: "Pro",
-    priceMonthly: 9.99,
-    priceLabel: "$9.99",
+    priceMonthly: 109,
+    priceLabel: "$109",
     periodLabel: "/month",
     tagline: "Unlimited designs, all 22 templates & advanced controls.",
     popular: false,
@@ -133,7 +133,7 @@ export const PLANS = {
 };
 
 export const COMPARISON_ROWS = [
-  { label: "Monthly price (Demo)", free: "$0", basic: "$4.99", pro: "$9.99" },
+  { label: "Monthly price (Demo)", free: "$0", basic: "$59", pro: "$109" },
   { label: "Festive templates", free: "3", basic: "12", pro: "All 22" },
   { label: "Saved designs", free: "1", basic: "5", pro: "Unlimited" },
   { label: "Logo, brand, text & links", free: true, basic: true, pro: true },
