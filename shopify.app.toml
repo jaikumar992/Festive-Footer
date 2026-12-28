@@ -44,6 +44,10 @@ api_version = "2027-01"
   uri = "/webhooks/app/scopes_update"
   topics = [ "app/scopes_update" ]
 
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/compliance"
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+
 [events]
 api_version = "2026-10"
 
@@ -83,4 +87,5 @@ allowed_sources = [
 ]
 
 [build]
+include_config_on_deploy = true
 automatically_update_urls_on_dev = true
