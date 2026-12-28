@@ -76,5 +76,11 @@ redirect_urls = [
   "https://festive-footer.vercel.app/auth/callback"
 ]
 
+[network_access]
+allowed_sources = [
+  "https://fonts.googleapis.com",
+  "https://fonts.gstatic.com"
+]
+
 [build]
 automatically_update_urls_on_dev = true
